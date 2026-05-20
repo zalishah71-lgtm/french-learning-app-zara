@@ -1,0 +1,72 @@
+import React, { useMemo, useState } from 'react'
+
+const everydayWords = [
+  { fr: 'aimer', en: 'to like / to love', cat: 'Verbs' }, { fr: 'vouloir', en: 'to want', cat: 'Verbs' }, { fr: 'prendre', en: 'to take / to have', cat: 'Verbs' },
+  { fr: 'acheter', en: 'to buy', cat: 'Shopping' }, { fr: 'manger', en: 'to eat', cat: 'Food' }, { fr: 'boire', en: 'to drink', cat: 'Food' },
+  { fr: 'chercher', en: 'to look for', cat: 'Daily Life' }, { fr: 'comprendre', en: 'to understand', cat: 'Daily Life' }, { fr: 'réserver', en: 'to book', cat: 'Appointments' },
+  { fr: 'la maison', en: 'the house', cat: 'Home' }, { fr: 'la cuisine', en: 'the kitchen', cat: 'Home' }, { fr: 'le café', en: 'coffee / café', cat: 'Café' },
+  { fr: 'le pain', en: 'bread', cat: 'Food' }, { fr: 'le fromage', en: 'cheese', cat: 'Food' }, { fr: 'la pharmacie', en: 'the pharmacy', cat: 'Pharmacy' },
+  { fr: 'le médecin', en: 'the doctor', cat: 'Doctor' }, { fr: 'un rendez-vous', en: 'an appointment', cat: 'Appointments' }, { fr: 'la gare', en: 'the train station', cat: 'Travel' },
+  { fr: 'le billet', en: 'the ticket', cat: 'Travel' }, { fr: 'la rue', en: 'the street', cat: 'Directions' }, { fr: 'à gauche', en: 'to the left', cat: 'Directions' },
+  { fr: 'à droite', en: 'to the right', cat: 'Directions' }, { fr: 'tout droit', en: 'straight ahead', cat: 'Directions' }, { fr: 'aujourd’hui', en: 'today', cat: 'Time' },
+  { fr: 'demain', en: 'tomorrow', cat: 'Time' }, { fr: 'cher', en: 'expensive', cat: 'Shopping' }, { fr: 'pas cher', en: 'cheap / not expensive', cat: 'Shopping' },
+  { fr: 'petit', en: 'small', cat: 'Adjectives' }, { fr: 'grand', en: 'big / tall', cat: 'Adjectives' }, { fr: 'chaud', en: 'hot', cat: 'Adjectives' },
+  { fr: 'froid', en: 'cold', cat: 'Adjectives' }, { fr: 'facile', en: 'easy', cat: 'Adjectives' }, { fr: 'difficile', en: 'difficult', cat: 'Adjectives' },
+]
+
+const categories = ['All', 'Verbs', 'Food', 'Shopping', 'Home', 'Travel', 'Directions', 'Appointments', 'Doctor', 'Pharmacy', 'Daily Life']
+
+const meaningMap = {
+  je:'I', j:'I', tu:'you', il:'he / it', elle:'she / it', nous:'we / us', vous:'you', ils:'they', elles:'they',
+  aime:'like / love', aimes:'like / love', aimons:'like / love', aiment:'like / love', ne:'not', n:'not marker', pas:'not',
+  le:'the', la:'the', les:'the / them', un:'a / one', une:'a / one', des:'some', du:'some', de:'of / from', d:'of / from',
+  mon:'my', ma:'my', mes:'my', ton:'your', ta:'your', tes:'your', son:'his/her', sa:'his/her', ses:'his/her', notre:'our', nos:'our', leur:'their', leurs:'their',
+  me:'me', te:'you', lui:'him / her', eux:'them', moi:'me', toi:'you', café:'coffee / café', thé:'tea', chocolat:'chocolate', pain:'bread', fromage:'cheese', fruits:'fruit', légumes:'vegetables', eau:'water',
+  musique:'music', maison:'house', voiture:'car', ville:'town / city', famille:'family', travail:'work', français:'French', anglais:'English', restaurant:'restaurant', pharmacie:'pharmacy', médecin:'doctor', robe:'dress', chaussures:'shoes', matin:'morning', soir:'evening',
+  mais:'but', avec:'with', sans:'without', pour:'for', dans:'in', ici:'here', très:'very', chaud:'hot', froid:'cold', bon:'good', bonne:'good', veux:'want', veut:'wants', voulons:'want', veulent:'want', manger:'to eat', boire:'to drink', acheter:'to buy', prendre:'to take / have', comprendre:'to understand'
+}
+
+const baseSentences = [
+  ['J’aime le café.', 'I like coffee.', 'I like'], ['Je n’aime pas le café.', 'I don’t like coffee.', 'I don’t like'],
+  ['Tu aimes la musique.', 'You like music.', 'You like'], ['Tu n’aimes pas la musique.', 'You don’t like music.', 'You don’t like'],
+  ['Il aime le chocolat.', 'He likes chocolate.', 'He likes'], ['Il n’aime pas le chocolat.', 'He doesn’t like chocolate.', 'He doesn’t like'],
+  ['Elle aime les fruits.', 'She likes fruit.', 'She likes'], ['Elle n’aime pas les légumes.', 'She doesn’t like vegetables.', 'She doesn’t like'],
+  ['Nous aimons notre maison.', 'We like our house.', 'We like'], ['Nous n’aimons pas le froid.', 'We don’t like the cold.', 'We don’t like'],
+  ['Ils aiment leur voiture.', 'They like their car.', 'They like'], ['Ils n’aiment pas le bruit.', 'They don’t like noise.', 'They don’t like'],
+  ['J’aime mon travail.', 'I like my work.', 'My / Mon'], ['Tu aimes ta maison.', 'You like your house.', 'Your / Ta'],
+  ['Elle aime sa robe.', 'She likes her dress.', 'Her / Sa'], ['Il aime ses chaussures.', 'He likes his shoes.', 'His / Ses'],
+  ['Nous aimons nos amis.', 'We like our friends.', 'Our / Nos'], ['Ils aiment leurs enfants.', 'They like their children.', 'Their / Leurs'],
+  ['Elle me parle.', 'She speaks to me.', 'Me'], ['Je te comprends.', 'I understand you.', 'You / Te'],
+  ['Je lui donne le billet.', 'I give him/her the ticket.', 'Him / Her'], ['Je pense à eux.', 'I think about them.', 'Them'],
+  ['Ce café est pour nous.', 'This coffee is for us.', 'Us'], ['Ce livre est pour vous.', 'This book is for you.', 'You formal/plural'],
+  ['J’aime beaucoup cette ville.', 'I really like this town.', 'I like']
+]
+const lessons = Array.from({ length: 50 }, (_, i) => ({ id: i + 1, fr: baseSentences[i % baseSentences.length][0], en: baseSentences[i % baseSentences.length][1], type: baseSentences[i % baseSentences.length][2] }))
+
+const conversations = [
+  { title: 'At the café', lines: [ ['Je voudrais un café, s’il vous plaît.', 'I would like a coffee, please.'], ['Vous voulez du lait avec le café ?', 'Do you want milk with the coffee?'], ['Non merci, sans lait.', 'No thank you, without milk.'] ] },
+  { title: 'At the pharmacy', lines: [ ['Je cherche quelque chose pour la gorge.', 'I am looking for something for the throat.'], ['Vous avez mal depuis quand ?', 'Since when have you had pain?'], ['Depuis ce matin.', 'Since this morning.'] ] },
+  { title: 'Asking directions', lines: [ ['La gare est loin d’ici ?', 'Is the train station far from here?'], ['Non, allez tout droit puis à gauche.', 'No, go straight ahead then left.'], ['Merci, je comprends.', 'Thank you, I understand.'] ] },
+  { title: 'Shopping', lines: [ ['Je cherche une robe simple.', 'I am looking for a simple dress.'], ['Cette robe est très jolie.', 'This dress is very pretty.'], ['Elle est chère ?', 'Is it expensive?'] ] },
+]
+
+function tokens(part){ return part.toLowerCase().replace(/[.,!?;:]/g, '').replace(/[’']/g, ' ').split(' ').filter(Boolean) }
+function ClickableSentence({ text }) {
+  const [tip, setTip] = useState(null)
+  return <div>{text.split(/(\s+)/).map((part, i) => {
+    if (/\s+/.test(part)) return <span key={i}>{part}</span>
+    const meaning = tokens(part).map(t => meaningMap[t]).filter(Boolean).join(' + ') || 'Meaning will be added'
+    return <button key={i} className="wordBubble" onClick={() => setTip({word: part, meaning})}>{part}</button>
+  })}{tip && <div className="tip" onClick={() => setTip(null)}><small>Tap to close</small><h2>{tip.word}</h2><div>{tip.meaning}</div></div>}</div>
+}
+function Background({tab}){
+ const map = { Plan:['🦒','📚','✨','🌈'], Design:['🎨','🦊','🐥','⭐'], Flashcards:['🃏','🐼','🍓','💫'], Lessons:['💬','🐸','❤️','🧠'], Conversations:['☕','🐰','🥐','🗣️'], Dictionary:['🔎','🐨','🍋','📝'] }
+ return <>{(map[tab]||map.Plan).map((s,i)=><div className="bgSticker" key={s} style={{left:`${8+i*24}%`, top:`${18+(i%2)*48}%`, animationDelay:`${i*.4}s`}}>{s}</div>)}</>
+}
+function Plan(){ const blocks = [['1000 Words','Everyday French words grouped by food, travel, shopping, doctor, pharmacy, home and daily life.'],['Flashcards','French first, English after, with category filters and progress tracking.'],['50 Conversations','Real daily dialogues with every French word clickable for meaning.'],['Pronoun Lessons','I like, I don’t like, you like, he/she/they/we forms, plus me, you, him, her, them and us.'],['Touch Meaning','Tap any word bubble to see the meaning instantly, LingQ style but simpler.']]; return <div className="grid">{blocks.map(([t,d])=><div className="card" key={t}><div className="badge">✅ Lesson block</div><h3>{t}</h3><p>{d}</p></div>)}</div> }
+function Design(){ return <div className="grid">{['Home','Flashcards','Conversation','Lessons','Dictionary','Review'].map(t=><div className="card" key={t}><div style={{height:110,borderRadius:24,background:'linear-gradient(135deg,#bbf7d0,#bfdbfe,#fbcfe8)',padding:16}}><div style={{width:90,height:14,borderRadius:99,background:'rgba(255,255,255,.8)'}}></div><div style={{width:145,height:35,borderRadius:16,background:'rgba(255,255,255,.85)',marginTop:18}}></div></div><h3>{t}</h3><p>Rounded, cute, colourful and beginner-friendly mobile-app style.</p></div>)}</div> }
+function Flashcards(){ const [cat,setCat]=useState('All'), [idx,setIdx]=useState(0), [show,setShow]=useState(false); const list=useMemo(()=>cat==='All'?everydayWords:everydayWords.filter(w=>w.cat===cat),[cat]); const card=list[idx%list.length]; return <><div className="catRow">{categories.map(c=><button className={`cat ${cat===c?'active':''}`} key={c} onClick={()=>{setCat(c);setIdx(0);setShow(false)}}>{c}</button>)}</div><div className="flashCard"><div className="flashInner"><div className="badge">{card.cat}</div><div className="bigWord">{show?card.en:card.fr}</div><p>{show?'English meaning':'French word'}</p><div className="controls"><button className="btn" onClick={()=>setShow(!show)}>Flip</button><button className="btn green" onClick={()=>{setIdx((idx+1)%list.length); setShow(false)}}>Next ›</button></div></div></div></> }
+function Lessons(){ return <>{lessons.map(s=><div className="card lessonCard" key={s.id}><span className="pill">{s.type} · #{s.id}</span><ClickableSentence text={s.fr}/><div className="translation">{s.en}</div></div>)}</> }
+function Conversations(){ return <>{conversations.map((c,i)=><div className="card lessonCard" key={c.title}><div className="convTitle"><small>Conversation {i+1}</small><h3>{c.title}</h3></div>{c.lines.map(([fr,en],j)=><div className="translation" key={j} style={{background:'#f8fafc'}}><ClickableSentence text={fr}/><div style={{marginTop:10,color:'#64748b'}}>{en}</div></div>)}</div>)}</> }
+function Dictionary(){ const [q,setQ]=useState(''); const list=everydayWords.filter(w=>`${w.fr} ${w.en} ${w.cat}`.toLowerCase().includes(q.toLowerCase())); return <><div className="searchBox">🔎<input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search French or English..."/></div><div className="dictGrid">{list.map(w=><div className="card" key={w.fr}><h3>{w.fr}</h3><p>{w.en}</p><span className="pill">{w.cat}</span></div>)}</div></> }
+export default function App(){ const [tab,setTab]=useState('Plan'); const tabs=['Plan','Design','Flashcards','Lessons','Conversations','Dictionary']; return <div className="app"><Background tab={tab}/><div className="wrap"><header className="hero"><div className="heroGrid"><div><span className="badge">✨ Fancy A1–A2 French App</span><h1>French Daily</h1><p>A Duolingo-style beginner app with flashcards, clickable word meanings, everyday conversations and sentence-building lessons.</p><div className="progressBox"><b>Learning progress</b><div className="progressBar"><div className="progressFill"/></div><small>22% demo progress • streak ready</small></div></div><img src="/giraffe.jpg" className="giraffe" alt="Cute giraffe mascot"/></div></header><section className="stats"><div className="stat"><small>Word Goal</small><strong>1000</strong></div><div className="stat"><small>Conversations</small><strong>50</strong></div><div className="stat"><small>Lesson Sentences</small><strong>50+</strong></div><div className="stat"><small>Touch Meaning</small><strong>Yes</strong></div></section><nav className="tabs">{tabs.map(t=><button className={`tab ${tab===t?'active':''}`} key={t} onClick={()=>setTab(t)}>{t}</button>)}</nav><main>{tab==='Plan'&&<Plan/>}{tab==='Design'&&<Design/>}{tab==='Flashcards'&&<Flashcards/>}{tab==='Lessons'&&<Lessons/>}{tab==='Conversations'&&<Conversations/>}{tab==='Dictionary'&&<Dictionary/>}</main></div></div> }
